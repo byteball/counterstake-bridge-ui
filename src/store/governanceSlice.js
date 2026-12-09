@@ -69,7 +69,9 @@ export const governanceSlice = createSlice({
 
       const parameterList = getParameterList(state.bridge_network);
 
-      Object.keys(paramsInfo).forEach((param) => paramsInfo[param].value = newState[param] || state.defParams[param] || parameterList[param].initValue);
+      Object.keys(paramsInfo).forEach((param) => paramsInfo[param].value = param === "min_tx_age" // the bridge reads it with exists(), so 0 is a real value
+        ? newState[param] ?? state.defParams[param] ?? parameterList[param].initValue
+        : newState[param] || state.defParams[param] || parameterList[param].initValue);
 
       state.balances = balances;
       state.paramsInfo = paramsInfo;
@@ -144,6 +146,10 @@ export const governanceSlice = createSlice({
     [changeActiveGovernanceAA.pending]: (state) => {
       state.loading = true
       state.selectedBridgeAddress = null
+    },
+    [changeActiveGovernanceAA.rejected]: (state, action) => {
+      console.error("changeActiveGovernanceAA failed", action.error);
+      state.loading = undefined; // hide the spinner instead of spinning forever
     },
     [updateActiveGovernanceAA.fulfilled]: (state, action) => {
       state.balances = action.payload.balances;
