@@ -117,6 +117,10 @@ export const governanceSlice = createSlice({
       state.loading = true
       state.selectedBridgeAddress = null
     },
+    [changeActiveGovernanceAA.rejected]: (state, action) => {
+      console.error("changeActiveGovernanceAA failed", action.error);
+      state.loading = undefined; // hide the spinner instead of spinning forever
+    },
     [updateActiveGovernanceAA.fulfilled]: (state, action) => {
       state.balances = action.payload.balances;
       state.paramsInfo = action.payload.paramsInfo;
