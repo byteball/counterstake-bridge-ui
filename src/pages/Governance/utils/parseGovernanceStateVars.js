@@ -33,8 +33,11 @@ export const parseGovernanceStateVars = (stateVars, network, type) => {
       const splitKey = key.split("_").slice(1);
       if (obyte.utils.isValidAddress(splitKey[splitKey.length - 1])) {
         const address = splitKey[splitKey.length - 1];
-        const value = splitKey[splitKey.length - 2];
-        const param = splitKey.slice(0, -2).join("_");
+        // the value may contain "_" (oracle feed GBYTE_USD) or be replaced by its hash (long oracle lists),
+        // so the param is matched by name and the value is taken from the voter's choice
+        const param = Object.keys(paramsInfo).find((p) => key.startsWith(`support_${p}_`));
+        if (!param) continue;
+        const value = stateVars[`choice_${address}_${param}`] ?? splitKey[splitKey.length - 2];
         if (paramsInfo[param].supports === undefined) paramsInfo[param].supports = {};
 
         if (paramsInfo[param].supports[value]) {

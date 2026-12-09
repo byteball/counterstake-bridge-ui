@@ -84,7 +84,9 @@ export const changeActiveGovernanceAA = createAsyncThunk(
       balances = data.balances;
       paramsInfo = data.paramsInfo;
 
-      Object.keys(paramsInfo).forEach((param) => paramsInfo[param].value = governanceState[param] || def_params[param] || parameterList[param].initValue);
+      Object.keys(paramsInfo).forEach((param) => paramsInfo[param].value = param === "min_tx_age" // the bridge reads it with exists(), so 0 is a real value
+        ? governanceState[param] ?? def_params[param] ?? parameterList[param].initValue
+        : governanceState[param] || def_params[param] || parameterList[param].initValue);
 
     } else if (bridge_network !== undefined) {
       challenging_period = 10 * 24 * 60 * 60;

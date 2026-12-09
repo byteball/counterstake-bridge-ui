@@ -57,7 +57,9 @@ export const governanceSlice = createSlice({
 
       const parameterList = getParameterList(state.bridge_network);
 
-      Object.keys(paramsInfo).forEach((param) => paramsInfo[param].value = newState[param] || state.defParams[param] || parameterList[param].initValue);
+      Object.keys(paramsInfo).forEach((param) => paramsInfo[param].value = param === "min_tx_age" // the bridge reads it with exists(), so 0 is a real value
+        ? newState[param] ?? state.defParams[param] ?? parameterList[param].initValue
+        : newState[param] || state.defParams[param] || parameterList[param].initValue);
 
       state.balances = balances;
       state.paramsInfo = paramsInfo;
